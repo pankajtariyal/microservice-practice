@@ -27,7 +27,7 @@ public class HotelService {
         List<Hotel> hotelList = hotelRepository.findAll();
         if(!hotelList.isEmpty()){
             for(Hotel hotel :hotelList){
-                ArrayList arrayList = restTemplate.getForObject("http://localhost:9003/rating/"+hotel.getHotelId(),ArrayList.class);
+                ArrayList arrayList = restTemplate.getForObject("http://SERVICE-RATING/rating/"+hotel.getHotelId(),ArrayList.class);
                 if(arrayList!=null){
                     System.out.println(arrayList);
                     hotel.setRatings(arrayList);
@@ -61,7 +61,7 @@ public class HotelService {
             Optional<Hotel> optionalHotel = hotelRepository.findById(id);
             if(optionalHotel.isPresent()){
                 Hotel hotel = optionalHotel.get();
-                ArrayList arrayList = restTemplate.getForObject("http://localhost:9003/rating/"+hotel.getHotelId(),ArrayList.class);
+                ArrayList arrayList = restTemplate.getForObject("http://SERVICE-RATING/rating/"+hotel.getHotelId(),ArrayList.class);
                 if(arrayList!=null){
                     hotel.setRatings(arrayList);
                 }
