@@ -11,4 +11,6 @@ import java.util.Optional;
 public interface RatingRepository extends JpaRepository<Rating, Integer> {
     Optional<Rating> findByUserIdAndHotelId(int userId, int hotelId);
     List<Rating> findAllByHotelId(int id);
+
+    List<Rating> findByUserId(int id);
 }

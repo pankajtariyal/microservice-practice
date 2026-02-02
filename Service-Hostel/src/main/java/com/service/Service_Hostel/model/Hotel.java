@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Entity
 @Table(name ="hotel")
@@ -18,4 +19,6 @@ public class Hotel {
     private String hotelName;
     private String email;
     private String address;
+    @Transient
+    private List<Rating> ratings;
 }

@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,10 +41,21 @@ public class RatingService {
     public ResponseEntity<List<Rating>> getRatingListOfSingleHotel(int hotelId){
         try{
             List<Rating> ratingList = repository.findAllByHotelId(hotelId);
-            return ratingList.isEmpty()?new ResponseEntity<>(null,HttpStatus.NOT_FOUND):ResponseEntity.ok(ratingList);
+            return ratingList.isEmpty()?new ResponseEntity<>(new ArrayList<>(),HttpStatus.OK):ResponseEntity.ok(ratingList);
         }catch (Exception e){
             e.printStackTrace();
         }
-        return new ResponseEntity<>(null, HttpStatus.CONFLICT);
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.OK);
+    }
+
+    public ResponseEntity<List<Rating>> getRatingOfUser(int id){
+        try{
+            List<Rating> ratingList  =repository.findByUserId(id);
+            return ResponseEntity.ok(ratingList);
+
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return new ResponseEntity<>(new ArrayList<>(),HttpStatus.Ok);
     }
 }

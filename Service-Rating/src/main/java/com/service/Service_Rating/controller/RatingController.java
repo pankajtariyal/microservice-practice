@@ -30,4 +30,9 @@ public class RatingController {
     public ResponseEntity<List<Rating>> getListOfSingleHotel(@PathVariable int id){
         return service.getRatingListOfSingleHotel(id);
     }
+
+    @GetMapping("user/{id}")
+    public ResponseEntity<List<Rating>> getListByUser(@PathVariable int id){
+        return service.getRatingOfUser(id);
+    }
 }
