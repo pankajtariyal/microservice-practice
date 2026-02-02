@@ -1,6 +1,8 @@
 package com.service.Service_User.service;
 
 import com.netflix.discovery.converters.Auto;
+import com.service.Service_User.external.service.HotelService;
+import com.service.Service_User.external.service.RatingService;
 import com.service.Service_User.model.Hotel;
 import com.service.Service_User.model.Rating;
 import com.service.Service_User.model.User;
@@ -27,19 +29,33 @@ public class UserService {
     @Autowired
     private RestTemplate restTemplate;
 
+    @Autowired
+    private HotelService hotelService;
+
+    @Autowired
+    private RatingService ratingService;
+
     public ResponseEntity<List<User>> getAllUser(){
         List<User> userList = userRepository.findAll();
         if(!userList.isEmpty()){
             for (User user: userList){
-                ResponseEntity<Rating[]> arrayList = restTemplate.getForEntity("http://SERVICE-RATING/rating/user/"+ user.getId(), Rating[].class);
-                assert arrayList.getBody() != null;
-                List<Rating> list = Arrays.stream(arrayList.getBody()).map(rating->{
-                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://SERVICE-HOSTEL/hotel/"+ rating.getHotelId(),Hotel.class);
-                    Hotel hotel1 = hotel.getBody();
-                    rating.setHotel(hotel1);
+//                ResponseEntity<Rating[]> arrayList = restTemplate.getForEntity("http://SERVICE-RATING/rating/user/"+ user.getId(), Rating[].class);
+//                assert arrayList.getBody() != null;
+//                List<Rating> list = Arrays.stream(arrayList.getBody()).map(rating->{
+//                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://SERVICE-HOSTEL/hotel/"+ rating.getHotelId(),Hotel.class);
+//                    Hotel hotel1 = hotel.getBody();
+//                    rating.setHotel(hotel1);
+//                    return rating;
+//                }).collect(Collectors.toList());
+//                user.setRatings(list);
+
+                ResponseEntity<List<Rating>> ratingResponse = ratingService.getListByUser(user.getId());
+                List<Rating> ratingList =ratingResponse.getBody().stream().map(rating -> {
+                    ResponseEntity<Hotel> hotelResponseEntity = hotelService.getHotel(rating.getHotelId());
+                    rating.setHotel(hotelResponseEntity.getBody());
                     return rating;
                 }).collect(Collectors.toList());
-                user.setRatings(list);
+                user.setRatings(ratingList);
             }
             return ResponseEntity.ok(userList);
         }
@@ -69,14 +85,12 @@ public class UserService {
             Optional<User> optionalUser = userRepository.findById(id);
             if(optionalUser.isPresent()){
                 User user = optionalUser.get();
-                Rating[] arrayList = restTemplate.getForObject("http://SERVICE-RATING/rating/user/"+ user.getId(), Rating[].class);
-                System.out.println(arrayList);
-                assert arrayList != null;
-                List<Rating> ratings = Arrays.asList(arrayList);
-                ratings.stream().map(rating -> {
-                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://SERVICE-HOSTEL/hotel/"+ rating.getHotelId(),Hotel.class);
-                    Hotel hotel1 = hotel.getBody();
-                    rating.setHotel(hotel1);
+                ResponseEntity<List<Rating>> listResponseEntity = ratingService.getListByUser(user.getId());
+                assert listResponseEntity.getBody() != null;
+                List<Rating> ratings = listResponseEntity.getBody().stream().map(rating -> {
+                    ResponseEntity<Hotel> hotelResponseEntity = hotelService.getHotel(rating.getHotelId());
+                    Hotel hotel = hotelResponseEntity.getBody();
+                    rating.setHotel(hotel);
                     return rating;
                 }).collect(Collectors.toList());
                 user.setRatings(ratings);
@@ -89,4 +103,15 @@ public class UserService {
         return new ResponseEntity<>(null,HttpStatus.NOT_FOUND);
     }
 
+    public ResponseEntity<User> getUser(int id) {
+        try{
+            Optional<User> optionalUser = userRepository.findById(id);
+            if(optionalUser.isPresent()){
+                return ResponseEntity.ok(optionalUser.get());
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return new ResponseEntity<>(new User(),HttpStatus.CREATED);
+    }
 }

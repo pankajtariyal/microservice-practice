@@ -15,5 +15,6 @@ public class Rating {
     private int userId;
     private int rating;
     private String feedback;
+    private User user;
 }
 

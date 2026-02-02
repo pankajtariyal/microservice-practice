@@ -31,4 +31,9 @@ public class UserController {
         return service.getUserById(id);
     }
 
+    @GetMapping("user/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable int id){
+        return service.getUser(id);
+    }
+
 }

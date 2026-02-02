@@ -28,4 +28,9 @@ public class HotelController {
     public ResponseEntity<Hotel> getHotelById(@PathVariable int id){
         return  service.getHotelById(id);
     }
+
+    @GetMapping("hotel/{id}")
+    public ResponseEntity<Hotel> getHotel(@PathVariable int id){
+        return  service.getHotel(id);
+    }
 }
