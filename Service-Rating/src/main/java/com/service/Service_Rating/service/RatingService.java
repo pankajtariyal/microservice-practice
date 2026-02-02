@@ -56,6 +56,6 @@ public class RatingService {
         }catch (Exception e){
             e.printStackTrace();
         }
-        return new ResponseEntity<>(new ArrayList<>(),HttpStatus.Ok);
+        return new ResponseEntity<>(new ArrayList<>(),HttpStatus.OK);
     }
 }

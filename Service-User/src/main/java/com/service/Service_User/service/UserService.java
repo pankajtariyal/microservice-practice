@@ -31,10 +31,10 @@ public class UserService {
         List<User> userList = userRepository.findAll();
         if(!userList.isEmpty()){
             for (User user: userList){
-                ResponseEntity<Rating[]> arrayList = restTemplate.getForEntity("http://localhost:9003/rating/user/"+ user.getId(), Rating[].class);
+                ResponseEntity<Rating[]> arrayList = restTemplate.getForEntity("http://SERVICE-RATING/rating/user/"+ user.getId(), Rating[].class);
                 assert arrayList.getBody() != null;
                 List<Rating> list = Arrays.stream(arrayList.getBody()).map(rating->{
-                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://localhost:9004/hotel/"+ rating.getHotelId(),Hotel.class);
+                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://SERVICE-HOSTEL/hotel/"+ rating.getHotelId(),Hotel.class);
                     Hotel hotel1 = hotel.getBody();
                     rating.setHotel(hotel1);
                     return rating;
@@ -69,12 +69,12 @@ public class UserService {
             Optional<User> optionalUser = userRepository.findById(id);
             if(optionalUser.isPresent()){
                 User user = optionalUser.get();
-                Rating[] arrayList = restTemplate.getForObject("http://localhost:9003/rating/user/"+ user.getId(), Rating[].class);
+                Rating[] arrayList = restTemplate.getForObject("http://SERVICE-RATING/rating/user/"+ user.getId(), Rating[].class);
                 System.out.println(arrayList);
                 assert arrayList != null;
                 List<Rating> ratings = Arrays.asList(arrayList);
                 ratings.stream().map(rating -> {
-                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://localhost:9004/hotel/"+ rating.getHotelId(),Hotel.class);
+                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://SERVICE-HOSTEL/hotel/"+ rating.getHotelId(),Hotel.class);
                     Hotel hotel1 = hotel.getBody();
                     rating.setHotel(hotel1);
                     return rating;
