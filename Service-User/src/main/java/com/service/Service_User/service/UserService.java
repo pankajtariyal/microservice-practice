@@ -1,6 +1,8 @@
 package com.service.Service_User.service;
 
 import com.netflix.discovery.converters.Auto;
+import com.service.Service_User.model.Hotel;
+import com.service.Service_User.model.Rating;
 import com.service.Service_User.model.User;
 import com.service.Service_User.repository.UserRepository;
 import org.springframework.beans.factory.ObjectProvider;
@@ -12,10 +14,9 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.jws.soap.SOAPBinding;
 import javax.swing.text.html.Option;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -30,9 +31,15 @@ public class UserService {
         List<User> userList = userRepository.findAll();
         if(!userList.isEmpty()){
             for (User user: userList){
-                ArrayList arrayList = restTemplate.getForObject("http://localhost:9003/rating/user/"+ user.getId(), ArrayList.class);
-                System.out.println(arrayList);
-                user.setRatings(arrayList);
+                ResponseEntity<Rating[]> arrayList = restTemplate.getForEntity("http://localhost:9003/rating/user/"+ user.getId(), Rating[].class);
+                assert arrayList.getBody() != null;
+                List<Rating> list = Arrays.stream(arrayList.getBody()).map(rating->{
+                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://localhost:9004/hotel/"+ rating.getHotelId(),Hotel.class);
+                    Hotel hotel1 = hotel.getBody();
+                    rating.setHotel(hotel1);
+                    return rating;
+                }).collect(Collectors.toList());
+                user.setRatings(list);
             }
             return ResponseEntity.ok(userList);
         }
@@ -62,9 +69,17 @@ public class UserService {
             Optional<User> optionalUser = userRepository.findById(id);
             if(optionalUser.isPresent()){
                 User user = optionalUser.get();
-                ArrayList arrayList = restTemplate.getForObject("http://localhost:9003/rating/user/"+ user.getId(), ArrayList.class);
+                Rating[] arrayList = restTemplate.getForObject("http://localhost:9003/rating/user/"+ user.getId(), Rating[].class);
                 System.out.println(arrayList);
-                user.setRatings(arrayList);
+                assert arrayList != null;
+                List<Rating> ratings = Arrays.asList(arrayList);
+                ratings.stream().map(rating -> {
+                    ResponseEntity<Hotel> hotel = restTemplate.getForEntity("http://localhost:9004/hotel/"+ rating.getHotelId(),Hotel.class);
+                    Hotel hotel1 = hotel.getBody();
+                    rating.setHotel(hotel1);
+                    return rating;
+                }).collect(Collectors.toList());
+                user.setRatings(ratings);
                 return new ResponseEntity<>(user, HttpStatus.OK);
             }
 
